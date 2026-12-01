@@ -43,7 +43,7 @@ export function ViolationSearchTable() {
                 <input
                     value={userId}
                     onChange={(e) => setUserId(e.target.value)}
-                    placeholder="User ID (để trống = tất cả)"
+                    placeholder="Mã người dùng (để trống để xem tất cả)"
                     className="border rounded-md px-3 py-2 text-sm w-56"
                 />
                 <select
@@ -85,9 +85,9 @@ export function ViolationSearchTable() {
                     <table className="w-full text-sm border rounded-md overflow-hidden">
                         <thead className="bg-muted text-left">
                             <tr>
-                                <th className="px-3 py-2">User</th>
+                                <th className="px-3 py-2">Người dùng</th>
                                 <th className="px-3 py-2">Loại</th>
-                                <th className="px-3 py-2">App / Window</th>
+                                <th className="px-3 py-2">Ứng dụng / Cửa sổ</th>
                                 <th className="px-3 py-2">Phút trừ</th>
                                 <th className="px-3 py-2">Thời điểm</th>
                             </tr>

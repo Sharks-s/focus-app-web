@@ -77,7 +77,7 @@ export function UserDetailDrawer({
                             <dt className="text-muted-foreground">Personality</dt>
                             <dd>{user.personalityCode ?? "—"}</dd>
 
-                            <dt className="text-muted-foreground">Tổng session</dt>
+                            <dt className="text-muted-foreground">Tổng số phiên</dt>
                             <dd>{user.totalFocusSessions}</dd>
 
                             <dt className="text-muted-foreground">Phút dùng hôm nay</dt>

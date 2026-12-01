@@ -74,7 +74,7 @@ export function PromptTemplateEditModal({
                         <p className="mb-2 text-xs font-medium text-muted-foreground">Placeholders</p>
                         <div className="flex flex-wrap gap-1.5">
                             {originalPlaceholders.length === 0 && (
-                                <span className="text-xs text-muted-foreground">Không có placeholder</span>
+                                <span className="text-xs text-muted-foreground">Mẫu này không có biến</span>
                             )}
                             {originalPlaceholders.map((p) => (
                                 <span
@@ -92,7 +92,7 @@ export function PromptTemplateEditModal({
 
                     {missingPlaceholders.length > 0 && (
                         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs leading-relaxed text-red-700">
-                            <span className="font-semibold">⚠ Thiếu {missingPlaceholders.length} placeholder</span>{" "}
+                            <span className="font-semibold">⚠ Thiếu {missingPlaceholders.length} biến</span>{" "}
                             so với bản gốc ({missingPlaceholders.join(", ")}) — hệ thống sẽ lỗi khi build
                             prompt nếu code vẫn cần các biến này.
                         </div>

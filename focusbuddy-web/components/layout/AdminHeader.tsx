@@ -25,7 +25,7 @@ export function AdminHeader() {
             <div className="min-w-0">
                 <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#2563eb]">
                     <ShieldCheck className="h-4 w-4" />
-                    Admin Console
+                    Trang quản trị
                 </div>
                 <div className="mt-1 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
                     <CalendarDays className="h-4 w-4" />

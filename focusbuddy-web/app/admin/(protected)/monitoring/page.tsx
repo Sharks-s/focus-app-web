@@ -7,9 +7,9 @@ import { SessionMonitorTable } from "@/features/sessions-monitor";
 import { ViolationsPanel } from "@/features/violations";
 
 const TABS = [
-    { key: "sessions", label: "Sessions Monitor" },
-    { key: "violations", label: "Violations Log" },
-    { key: "ai-logs", label: "AI Logs" },
+    { key: "sessions", label: "Phiên tập trung" },
+    { key: "violations", label: "Nhật ký vi phạm" },
+    { key: "ai-logs", label: "Nhật ký AI" },
 ];
 
 function MonitoringPageInner() {
@@ -19,11 +19,11 @@ function MonitoringPageInner() {
         <div className="flex flex-col gap-5">
             <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#483bfc]">
-                    Operations
+                    Vận hành
                 </p>
                 <h1>Giám sát & Vận hành</h1>
                 <p className="text-sm font-semibold text-muted-foreground">
-                    Theo dõi session đang chạy, vi phạm và lịch sử AI Cloud.
+                    Theo dõi các phiên tập trung đang chạy, vi phạm và nhật ký AI.
                 </p>
             </div>
             <Tabs tabs={TABS} defaultTab="sessions" />

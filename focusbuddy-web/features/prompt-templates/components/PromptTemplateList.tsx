@@ -4,10 +4,14 @@ import { useState } from "react";
 import { usePromptTemplatesList } from "../hooks/usePromptTemplates";
 import { PromptTemplateEditModal } from "./PromptTemplateEditModal";
 import type { PromptTemplateResponse } from "../types/promptTemplates.types";
+import { Pagination } from "@/components/ui/Pagination";
+
+const PAGE_SIZE = 8;
 
 export function PromptTemplateList() {
     const { data, isPending, isError } = usePromptTemplatesList();
     const [editing, setEditing] = useState<PromptTemplateResponse | null>(null);
+    const [page, setPage] = useState(0);
 
     if (isPending) {
         return (
@@ -29,7 +33,7 @@ export function PromptTemplateList() {
 
     return (
         <div className="flex flex-col gap-3">
-            {data?.map((item) => (
+            {data?.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((item) => (
                 <button
                     key={item.id}
                     onClick={() => setEditing(item)}
@@ -54,6 +58,8 @@ export function PromptTemplateList() {
                     </span>
                 </button>
             ))}
+
+            {data && <Pagination page={page} pageSize={PAGE_SIZE} totalItems={data.length} onPageChange={setPage} />}
 
             {editing && (
                 <PromptTemplateEditModal item={editing} onClose={() => setEditing(null)} />

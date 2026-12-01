@@ -79,7 +79,7 @@ export function SubscriptionsPanel() {
         <div className="space-y-6 pt-2">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 className="text-lg font-semibold">Subscriptions</h2>
+                    <h2 className="text-lg font-semibold">Gói đăng ký</h2>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Premium đang active và lịch sử giao dịch thanh toán.
                     </p>
@@ -114,11 +114,11 @@ export function SubscriptionsPanel() {
             )}
 
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-                <MetricCard icon={Crown} label="Premium active" value={formatNumber(stats?.activePremium)} />
-                <MetricCard icon={CreditCard} label="Monthly active" value={formatNumber(stats?.monthlyActive)} />
-                <MetricCard icon={WalletCards} label="Yearly active" value={formatNumber(stats?.yearlyActive)} />
-                <MetricCard icon={ReceiptText} label="Paid transactions" value={formatNumber(stats?.paidTransactions)} />
-                <MetricCard icon={WalletCards} label="Revenue paid" value={formatMoney(stats?.revenuePaidVnd)} />
+                <MetricCard icon={Crown} label="Premium còn hiệu lực" value={formatNumber(stats?.activePremium)} />
+                <MetricCard icon={CreditCard} label="Gói tháng còn hiệu lực" value={formatNumber(stats?.monthlyActive)} />
+                <MetricCard icon={WalletCards} label="Gói năm còn hiệu lực" value={formatNumber(stats?.yearlyActive)} />
+                <MetricCard icon={ReceiptText} label="Giao dịch đã thanh toán" value={formatNumber(stats?.paidTransactions)} />
+                <MetricCard icon={WalletCards} label="Doanh thu đã thu" value={formatMoney(stats?.revenuePaidVnd)} />
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -127,7 +127,7 @@ export function SubscriptionsPanel() {
                     <input
                         value={keyword}
                         onChange={(event) => resetSearch(event.target.value)}
-                        placeholder="Tìm email, tên, order code..."
+                        placeholder="Tìm theo email, tên hoặc mã đơn hàng"
                         className="w-80 rounded-md border py-2 pl-9 pr-3 text-sm"
                     />
                 </div>
@@ -140,10 +140,10 @@ export function SubscriptionsPanel() {
                     className="rounded-md border px-3 py-2 text-sm"
                 >
                     <option value="">Tất cả trạng thái</option>
-                    <option value="PENDING">PENDING</option>
-                    <option value="SUCCESS">SUCCESS</option>
-                    <option value="FAILED">FAILED</option>
-                    <option value="CANCELLED">CANCELLED</option>
+                    <option value="PENDING">Chờ xử lý</option>
+                    <option value="SUCCESS">Thành công</option>
+                    <option value="FAILED">Thất bại</option>
+                    <option value="CANCELLED">Đã hủy</option>
                 </select>
                 <select
                     value={provider}
@@ -153,7 +153,7 @@ export function SubscriptionsPanel() {
                     }}
                     className="rounded-md border px-3 py-2 text-sm"
                 >
-                    <option value="">Tất cả provider</option>
+                    <option value="">Tất cả đơn vị thanh toán</option>
                     <option value="MOMO">MOMO</option>
                 </select>
                 {(activeQuery.isFetching || transactionsQuery.isFetching) && (
@@ -162,7 +162,7 @@ export function SubscriptionsPanel() {
             </div>
 
             <section className="space-y-3">
-                <h3 className="font-semibold">Premium đang active</h3>
+                <h3 className="font-semibold">Gói Premium còn hiệu lực</h3>
                 {activeQuery.isPending && <p className="text-sm text-muted-foreground">Đang tải...</p>}
                 {activeQuery.data && (
                     <>
@@ -170,9 +170,9 @@ export function SubscriptionsPanel() {
                             <table className="w-full text-sm">
                                 <thead className="bg-gray-50 text-left">
                                     <tr>
-                                        <th className="px-3 py-2">User</th>
-                                        <th className="px-3 py-2">Plan</th>
-                                        <th className="px-3 py-2">Billing</th>
+                                        <th className="px-3 py-2">Người dùng</th>
+                                        <th className="px-3 py-2">Gói</th>
+                                        <th className="px-3 py-2">Chu kỳ thanh toán</th>
                                         <th className="px-3 py-2">Bắt đầu</th>
                                         <th className="px-3 py-2">Hết hạn</th>
                                     </tr>
@@ -221,13 +221,13 @@ export function SubscriptionsPanel() {
                             <table className="w-full text-sm">
                                 <thead className="bg-gray-50 text-left">
                                     <tr>
-                                        <th className="px-3 py-2">Order</th>
-                                        <th className="px-3 py-2">User</th>
-                                        <th className="px-3 py-2">Plan</th>
-                                        <th className="px-3 py-2 text-right">Amount</th>
-                                        <th className="px-3 py-2">Provider</th>
-                                        <th className="px-3 py-2">Status</th>
-                                        <th className="px-3 py-2">Paid at</th>
+                                        <th className="px-3 py-2">Đơn hàng</th>
+                                        <th className="px-3 py-2">Người dùng</th>
+                                        <th className="px-3 py-2">Gói</th>
+                                        <th className="px-3 py-2 text-right">Số tiền</th>
+                                        <th className="px-3 py-2">Đơn vị thanh toán</th>
+                                        <th className="px-3 py-2">Trạng thái</th>
+                                        <th className="px-3 py-2">Ngày thanh toán</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -298,6 +298,12 @@ function MetricCard({
 }
 
 function TransactionStatusBadge({ status }: { status: TransactionStatus }) {
+    const labels: Record<TransactionStatus, string> = {
+        PENDING: "Chờ xử lý",
+        SUCCESS: "Thành công",
+        FAILED: "Thất bại",
+        CANCELLED: "Đã hủy",
+    };
     const className =
         status === "SUCCESS"
             ? "bg-green-100 text-green-700"
@@ -305,7 +311,7 @@ function TransactionStatusBadge({ status }: { status: TransactionStatus }) {
                 ? "bg-amber-100 text-amber-700"
                 : "bg-red-100 text-red-700";
 
-    return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${className}`}>{status}</span>;
+    return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${className}`}>{labels[status] ?? status}</span>;
 }
 
 function Pagination({

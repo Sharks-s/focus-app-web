@@ -6,8 +6,8 @@ import { UsersTab } from "./tabs/UsersTab";
 import { SubscriptionsTab } from "./tabs/SubscriptionsTab";
 
 const TABS = [
-    { key: "users", label: "Users" },
-    { key: "subscriptions", label: "Subscriptions" },
+    { key: "users", label: "Người dùng" },
+    { key: "subscriptions", label: "Gói đăng ký" },
 ];
 
 function UserManagementContent() {
@@ -17,7 +17,7 @@ function UserManagementContent() {
         <div className="flex flex-col gap-5">
             <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#483bfc]">
-                    People
+                    Tài khoản
                 </p>
                 <h1>Quản lý người dùng</h1>
                 <p className="text-sm font-semibold text-muted-foreground">

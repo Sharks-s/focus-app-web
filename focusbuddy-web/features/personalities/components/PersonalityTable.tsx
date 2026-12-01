@@ -4,6 +4,9 @@ import { useState } from "react";
 import { usePersonalitiesList, useDeletePersonality } from "../hooks/usePersonalities";
 import { PersonalityFormModal } from "./PersonalityFormModal";
 import type { PersonalityResponse } from "../types/personalities.types";
+import { Pagination } from "@/components/ui/Pagination";
+
+const PAGE_SIZE = 10;
 
 export function PersonalityTable() {
     const { data, isPending, isError } = usePersonalitiesList();
@@ -11,6 +14,7 @@ export function PersonalityTable() {
 
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<PersonalityResponse | null>(null);
+    const [page, setPage] = useState(0);
 
     function openCreate() {
         setEditing(null);
@@ -23,7 +27,7 @@ export function PersonalityTable() {
     }
 
     async function handleDelete(id: number) {
-        if (!confirm("Xóa personality này? Hành động không thể hoàn tác.")) return;
+        if (!confirm("Xóa tính cách này? Hành động không thể hoàn tác.")) return;
         await deletePersonality.mutateAsync(id);
     }
 
@@ -45,7 +49,7 @@ export function PersonalityTable() {
                 <table className="w-full text-sm border rounded-md overflow-hidden">
                     <thead className="bg-muted text-left">
                         <tr>
-                            <th className="px-3 py-2">Code</th>
+                            <th className="px-3 py-2">Mã</th>
                             <th className="px-3 py-2">Tên</th>
                             <th className="px-3 py-2">Mô tả</th>
                             <th className="px-3 py-2">Premium</th>
@@ -53,7 +57,7 @@ export function PersonalityTable() {
                         </tr>
                     </thead>
                     <tbody>
-                        {data.map((p) => (
+                        {data.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((p) => (
                             <tr key={p.id} className="border-t">
                                 <td className="px-3 py-2 font-mono text-xs">{p.code}</td>
                                 <td className="px-3 py-2">{p.name}</td>
@@ -78,6 +82,7 @@ export function PersonalityTable() {
                     </tbody>
                 </table>
             )}
+            {data && <Pagination page={page} pageSize={PAGE_SIZE} totalItems={data.length} onPageChange={setPage} />}
 
             {modalOpen && (
                 <PersonalityFormModal editing={editing} onClose={() => setModalOpen(false)} />

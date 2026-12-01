@@ -20,82 +20,11 @@ interface LandingStats {
     raisedBuddies: number
 }
 
-interface LandingTestimonial {
-    id?: number
-    name: string
-    role: string
-    avatar: string
-    text: string
-    color: string
-    rating: number
-}
-
 const EMPTY_LANDING_STATS: LandingStats = {
     totalFocusMinutes: 0,
     completedSessions: 0,
     completionRate: 0,
     raisedBuddies: 0,
-}
-
-const TESTIMONIAL_ACCENTS = [
-    { avatar: '/images/PANDO.png', color: '#483BFC' },
-    { avatar: '/images/FROGI.png', color: '#FA8A38' },
-    { avatar: '/images/MONKI.png', color: '#35C85E' },
-    { avatar: '/images/PIGGY.png', color: '#FF909E' },
-]
-
-const FALLBACK_TESTIMONIALS: LandingTestimonial[] = [
-    {
-        name: 'Minh Quân',
-        role: 'Sinh viên ĐH Bách Khoa',
-        avatar: '/images/PANDO.png',
-        text: 'Từ ngày dùng FocusBuddy, mình học đều hơn hẳn. App nhắc đúng lúc nên mình ít bị trôi qua TikTok giữa session.',
-        color: '#483BFC',
-        rating: 5,
-    },
-    {
-        name: 'Linh Nhi',
-        role: 'Freelance Designer',
-        avatar: '/images/FROGI.png',
-        text: 'Mình thích nhất phần nghỉ có thưởng. Làm xong một block tập trung thấy nhẹ đầu, không còn cảm giác bị ép quá.',
-        color: '#FA8A38',
-        rating: 5,
-    },
-    {
-        name: 'Văn Đức',
-        role: 'Lập trình viên remote',
-        avatar: '/images/MONKI.png',
-        text: 'FocusBuddy giúp mình giữ nhịp làm việc ở nhà tốt hơn. Nhìn streak tăng mỗi ngày cũng có động lực quay lại bàn làm việc.',
-        color: '#35C85E',
-        rating: 5,
-    },
-    {
-        name: 'Thu Hà',
-        role: 'Học sinh lớp 12',
-        avatar: '/images/PIGGY.png',
-        text: 'Ôn thi bằng Pomodoro trong FocusBuddy dễ theo hơn nhiều. Có buddy đi cùng nên mình bớt nản khi học các môn dài.',
-        color: '#FF909E',
-        rating: 5,
-    },
-]
-
-function normalizeTestimonial(item: Partial<LandingTestimonial>, index: number): LandingTestimonial | null {
-    const text = typeof item.text === 'string' ? item.text.trim() : ''
-    const rating = typeof item.rating === 'number' ? item.rating : 0
-
-    if (!text || rating < 4) return null
-
-    const accent = TESTIMONIAL_ACCENTS[index % TESTIMONIAL_ACCENTS.length]
-
-    return {
-        id: item.id,
-        name: item.name?.trim() || 'Người dùng FocusBuddy',
-        role: item.role?.trim() || 'Người dùng thực tế',
-        avatar: item.avatar || accent.avatar,
-        text,
-        color: item.color || accent.color,
-        rating: Math.min(5, Math.max(4, Math.round(rating))),
-    }
 }
 
 function isLandingStats(value: unknown): value is LandingStats {
@@ -131,38 +60,6 @@ function useLandingStats() {
     }, [])
 
     return stats
-}
-
-function useLandingTestimonials() {
-    const [testimonials, setTestimonials] = useState<LandingTestimonial[]>(FALLBACK_TESTIMONIALS)
-
-    useEffect(() => {
-        let active = true
-
-        async function loadTestimonials() {
-            try {
-                const response = await fetch('/api/landing/testimonials')
-                const json = await response.json()
-                const rawItems = Array.isArray(json?.data) ? json.data : Array.isArray(json) ? json : []
-                const goodReviews = rawItems
-                    .map((item: Partial<LandingTestimonial>, index: number) => normalizeTestimonial(item, index))
-                    .filter((item: LandingTestimonial | null): item is LandingTestimonial => Boolean(item))
-
-                if (active && response.ok && goodReviews.length > 0) {
-                    setTestimonials(goodReviews)
-                }
-            } catch {
-                if (active) setTestimonials(FALLBACK_TESTIMONIALS)
-            }
-        }
-
-        loadTestimonials()
-        return () => {
-            active = false
-        }
-    }, [])
-
-    return testimonials
 }
 
 function formatCompact(n: number) {
@@ -247,9 +144,6 @@ const translations = {
             { title: 'Dữ liệu là của bạn', desc: 'Lịch sử phiên học lưu trên máy bạn. Export hoặc xóa bất kỳ lúc nào bạn muốn.' },
             { title: 'Hoạt động độc lập', desc: 'Hầu hết tính năng không cần internet. Kết nối chỉ dùng cho đồng bộ đám mây (tùy chọn).' },
         ],
-        testiBadge: 'Người dùng nói gì',
-        testiTitle1: 'Hàng nghìn người đã',
-        testiTitle2: 'tìm lại sự tập trung',
         ctaTitle1: 'Buddy đang chờ',
         ctaTitle2: 'bạn đấy',
         ctaDesc: 'Bắt đầu ngay hôm nay. Miễn phí hoàn toàn, không cần tài khoản, không cần thẻ ngân hàng.',
@@ -338,9 +232,6 @@ const translations = {
             { title: 'Your data is yours', desc: 'Session history is stored on your device. Export or delete it anytime.' },
             { title: 'Works offline', desc: 'Most features work without internet. Connection is only used for optional cloud sync.' },
         ],
-        testiBadge: 'What users say',
-        testiTitle1: 'Thousands have already',
-        testiTitle2: 'found their focus again',
         ctaTitle1: "Your buddy's",
         ctaTitle2: 'waiting for you',
         ctaDesc: 'Start today. Completely free, no account, no credit card required.',
@@ -481,12 +372,6 @@ const IcoEye = () => (
         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />
     </svg>
 )
-const IcoStar = () => (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-    </svg>
-)
-
 /* ─── Navbar ─── */
 function Navbar() {
     const [scrolled, setScrolled] = useState(false)
@@ -1020,48 +905,6 @@ function PrivacySection() {
     )
 }
 
-/* ─── Testimonials ─── */
-function TestimonialsSection() {
-    const { t } = useLang()
-    const testi = useLandingTestimonials()
-    const doubled = [...testi, ...testi]
-
-    return (
-        <section className="py-16 px-6 overflow-hidden" style={{ background: '#F7F8FF' }}>
-            <div className="max-w-7xl mx-auto">
-                <div className="text-center mb-12 lp-reveal">
-                    <div className="lp-badge-orange mb-6">{t.testiBadge}</div>
-                    <h2 className="text-4xl md:text-5xl font-bold leading-tight" style={{ color: '#0C1141' }}>
-                        {t.testiTitle1}<br /><span className="lp-gradient-text">{t.testiTitle2}</span>
-                    </h2>
-                </div>
-
-                <div className="lp-marquee-wrap mb-5">
-                    <div className="lp-marquee-fwd" style={{ gap: '20px' }}>
-                        {doubled.map((t2, i) => (
-                            <div key={i} className="lp-spotlight-card lp-card p-6 w-80 flex-shrink-0">
-                                <div className="flex items-center gap-3 mb-4">
-                                    <Image src={t2.avatar} alt={t2.name} width={40} height={40} className="w-10 h-10 rounded-full object-cover" style={{ border: `2px solid ${t2.color}40` }} />
-                                    <div className="flex-1">
-                                        <p className="font-bold text-sm" style={{ color: '#0C1141' }}>{t2.name}</p>
-                                        <p className="text-xs font-medium" style={{ color: '#9ca3af' }}>{t2.role}</p>
-                                    </div>
-                                    <div className="flex gap-0.5">
-                                        {Array.from({ length: t2.rating }).map((_, j) => (
-                                            <span key={j} style={{ color: '#FA8A38' }}><IcoStar /></span>
-                                        ))}
-                                    </div>
-                                </div>
-                                <p className="text-sm font-medium leading-relaxed" style={{ color: '#4b5563' }}>&quot;{t2.text}&quot;</p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </section>
-    )
-}
-
 /* ─── Download CTA ─── */
 function DownloadSection() {
     const { t } = useLang()
@@ -1179,7 +1022,6 @@ export default function LandingPage() {
                     <PetSection />
                     <HowItWorksSection />
                     <PrivacySection />
-                    <TestimonialsSection />
                     <DownloadSection />
                 </main>
                 <Footer />

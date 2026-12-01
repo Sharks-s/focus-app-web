@@ -4,6 +4,9 @@ import { useMemo, useState } from "react";
 import { Save, Search, Settings2 } from "lucide-react";
 import { useAppSettings, useUpdateAppSetting } from "../hooks/useAppSettings";
 import type { AppSettingItem } from "../types/appSettings.types";
+import { Pagination } from "@/components/ui/Pagination";
+
+const PAGE_SIZE = 10;
 
 const IMPORTANT_KEYS = new Set([
     "dailyFreeUsage",
@@ -18,6 +21,7 @@ export function AppSettingsPanel() {
     const [keyword, setKeyword] = useState("");
     const [category, setCategory] = useState("ALL");
     const [drafts, setDrafts] = useState<Record<string, string>>({});
+    const [page, setPage] = useState(0);
 
     const categories = useMemo(() => {
         const values = new Set(
@@ -78,6 +82,9 @@ export function AppSettingsPanel() {
         (item) => !IMPORTANT_KEYS.has(item.key)
     );
 
+    const safePage = Math.min(page, Math.max(0, Math.ceil(regular.length / PAGE_SIZE) - 1));
+    const pagedRegular = regular.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
+
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -115,7 +122,10 @@ export function AppSettingsPanel() {
 
                     <input
                         value={keyword}
-                        onChange={(event) => setKeyword(event.target.value)}
+                        onChange={(event) => {
+                            setKeyword(event.target.value);
+                            setPage(0);
+                        }}
                         placeholder="Tìm theo tên, giá trị hoặc mô tả..."
                         className="w-80 rounded-md border py-2 pl-9 pr-3 text-sm"
                     />
@@ -123,7 +133,10 @@ export function AppSettingsPanel() {
 
                 <select
                     value={category}
-                    onChange={(event) => setCategory(event.target.value)}
+                    onChange={(event) => {
+                        setCategory(event.target.value);
+                        setPage(0);
+                    }}
                     className="rounded-md border px-3 py-2 text-sm"
                 >
                     {categories.map((item) => (
@@ -186,7 +199,7 @@ export function AppSettingsPanel() {
                 )}
 
                 <div className="grid gap-3 xl:grid-cols-2">
-                    {regular.map((item) => (
+                    {pagedRegular.map((item) => (
                         <SettingEditor
                             key={item.key}
                             item={item}
@@ -203,6 +216,12 @@ export function AppSettingsPanel() {
                         />
                     ))}
                 </div>
+                <Pagination
+                    page={safePage}
+                    pageSize={PAGE_SIZE}
+                    totalItems={regular.length}
+                    onPageChange={setPage}
+                />
             </section>
         </div>
     );

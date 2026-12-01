@@ -1,17 +1,23 @@
 "use client";
 
+import { useState } from "react";
+import { Pagination } from "@/components/ui/Pagination";
+
 import { useActiveSessions } from "../hooks/useSessionsMonitor";
 import { LiveDuration } from "./LiveDuration";
 import { HeartbeatStatus } from "./HeartbeatStatus";
 
+const PAGE_SIZE = 10;
+
 export function SessionMonitorTable() {
     const { data, isPending, isError, isFetching, dataUpdatedAt } = useActiveSessions();
+    const [page, setPage] = useState(0);
 
     return (
         <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
                 <p className="text-sm text-muted-foreground">
-                    {data ? `${data.length} session đang chạy` : ""}
+                    {data ? `${data.length} phiên đang chạy` : ""}
                 </p>
                 <p className="text-xs text-muted-foreground">
                     {isFetching ? "⟳ đang cập nhật..." : `Cập nhật lúc ${new Date(dataUpdatedAt).toLocaleTimeString("vi-VN")}`}
@@ -25,9 +31,9 @@ export function SessionMonitorTable() {
                 <table className="w-full text-sm border rounded-md overflow-hidden">
                     <thead className="bg-muted text-left">
                         <tr>
-                            <th className="px-3 py-2">User</th>
+                            <th className="px-3 py-2">Người dùng</th>
                             <th className="px-3 py-2">Mục tiêu</th>
-                            <th className="px-3 py-2">Pet / Cá tính</th>
+                            <th className="px-3 py-2">Thú cưng / Tính cách</th>
                             <th className="px-3 py-2">Thời gian học</th>
                             <th className="px-3 py-2">Dự kiến</th>
                             <th className="px-3 py-2">Trạng thái</th>
@@ -37,11 +43,11 @@ export function SessionMonitorTable() {
                         {data.length === 0 && (
                             <tr>
                                 <td colSpan={6} className="px-3 py-4 text-center text-muted-foreground">
-                                    Không có session nào đang chạy.
+                                    Không có phiên nào đang chạy.
                                 </td>
                             </tr>
                         )}
-                        {data.map((s) => (
+                        {data.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((s) => (
                             <tr key={s.id} className="border-t">
                                 <td className="px-3 py-2">
                                     <p>{s.userFullName ?? s.userEmail}</p>
@@ -68,6 +74,7 @@ export function SessionMonitorTable() {
                     </tbody>
                 </table>
             )}
+            {data && <Pagination page={page} pageSize={PAGE_SIZE} totalItems={data.length} onPageChange={setPage} />}
         </div>
     );
 }

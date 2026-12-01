@@ -25,7 +25,7 @@ export function DashboardContent() {
             {/* Page header */}
             <div className="flex items-start justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+                    <h1 className="text-2xl font-bold text-gray-900">Tổng quan</h1>
                     <p className="mt-0.5 text-sm text-gray-500">{dateStr}</p>
                 </div>
                 {isError && (
@@ -61,7 +61,7 @@ export function DashboardContent() {
                     isLoading={isLoading}
                 />
                 <StatCard
-                    label="Premium users"
+                    label="Người dùng Premium"
                     value={stats.premiumUsers}
                     subLabel={`${stats.premiumRate}%`}
                     icon={Crown}
@@ -108,7 +108,7 @@ export function DashboardContent() {
                         value={stats.activeToday > 0
                             ? (stats.totalActiveSessions / stats.activeToday).toFixed(1)
                             : "—"}
-                        desc="Trung bình sessions mỗi user active"
+                        desc="Số phiên trung bình mỗi người dùng hoạt động"
                         color="sky"
                     />
                 </div>

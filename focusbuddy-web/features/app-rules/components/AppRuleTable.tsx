@@ -7,6 +7,9 @@ import {
     useDeleteAppRule,
 } from "../hooks/useAppRules";
 import type { RuleType } from "../types/appRules.types";
+import { Pagination } from "@/components/ui/Pagination";
+
+const PAGE_SIZE = 10;
 
 export function AppRuleTable() {
     const { data, isPending, isError } = useAppRulesList();
@@ -15,6 +18,7 @@ export function AppRuleTable() {
 
     const [keyword, setKeyword] = useState("");
     const [ruleType, setRuleType] = useState<RuleType>("BLACKLIST");
+    const [page, setPage] = useState(0);
 
     async function handleCreate(e: React.FormEvent) {
         e.preventDefault();
@@ -52,7 +56,7 @@ export function AppRuleTable() {
                 <input
                     value={keyword}
                     onChange={(e) => setKeyword(e.target.value)}
-                    placeholder="Keyword (tên app hoặc từ khóa tiêu đề cửa sổ)..."
+                    placeholder="Từ khóa (tên ứng dụng hoặc tiêu đề cửa sổ)..."
                     maxLength={255}
                     className="flex-1 rounded-md border px-3 py-2 text-sm"
                 />
@@ -64,8 +68,8 @@ export function AppRuleTable() {
                     }
                     className="rounded-md border px-3 py-2 text-sm"
                 >
-                    <option value="BLACKLIST">Blacklist</option>
-                    <option value="WHITELIST">Whitelist</option>
+                    <option value="BLACKLIST">Danh sách chặn</option>
+                    <option value="WHITELIST">Danh sách cho phép</option>
                 </select>
 
                 <button
@@ -105,7 +109,7 @@ export function AppRuleTable() {
                 <table className="w-full overflow-hidden rounded-md border text-sm">
                     <thead className="bg-muted text-left">
                         <tr>
-                            <th className="px-3 py-2">Keyword</th>
+                            <th className="px-3 py-2">Từ khóa</th>
                             <th className="px-3 py-2">Loại</th>
                             <th className="px-3 py-2"></th>
                         </tr>
@@ -123,7 +127,7 @@ export function AppRuleTable() {
                             </tr>
                         )}
 
-                        {data.map((rule) => (
+                        {data.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((rule) => (
                             <tr key={rule.id} className="border-t">
                                 <td className="px-3 py-2">
                                     {rule.keyword}
@@ -136,7 +140,7 @@ export function AppRuleTable() {
                                                 : "bg-green-100 text-green-700"
                                             }`}
                                     >
-                                        {rule.ruleType}
+                                        {rule.ruleType === "BLACKLIST" ? "Danh sách chặn" : "Danh sách cho phép"}
                                     </span>
                                 </td>
 
@@ -156,6 +160,7 @@ export function AppRuleTable() {
                     </tbody>
                 </table>
             )}
+            {data && <Pagination page={page} pageSize={PAGE_SIZE} totalItems={data.length} onPageChange={setPage} />}
         </div>
     );
 }

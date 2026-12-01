@@ -45,7 +45,7 @@ export function PetEditModal({
                 onClick={(e) => e.stopPropagation()}
                 className="flex w-full max-w-md flex-col gap-4 rounded-lg bg-background p-6 shadow-xl"
             >
-                <h2 className="text-lg font-semibold">Sửa Pet — {pet.code}</h2>
+                <h2 className="text-lg font-semibold">Chỉnh sửa thú cưng ({pet.code})</h2>
 
                 <div className="flex flex-col gap-1">
                     <label className="text-sm font-medium">Tên</label>

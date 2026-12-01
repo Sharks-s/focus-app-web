@@ -30,7 +30,7 @@ export function ActiveSessionsList({ sessions, isLoading }: ActiveSessionsListPr
                 </div>
                 <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    {sessions.length} active
+                    {sessions.length} phiên đang chạy
                 </span>
             </div>
 
@@ -52,7 +52,7 @@ export function ActiveSessionsList({ sessions, isLoading }: ActiveSessionsListPr
                     <div className="h-10 w-10 rounded-full bg-gray-100 flex items-center justify-center mb-2">
                         <Timer className="h-5 w-5 text-gray-400" />
                     </div>
-                    <p className="text-sm text-gray-400">Không có session nào đang chạy</p>
+                    <p className="text-sm text-gray-400">Không có phiên nào đang chạy</p>
                 </div>
             ) : (
                 <div className="space-y-2.5">
@@ -94,7 +94,7 @@ export function ActiveSessionsList({ sessions, isLoading }: ActiveSessionsListPr
 
                     {sessions.length > 5 && (
                         <p className="pt-1 text-center text-xs text-gray-400">
-                            +{sessions.length - 5} sessions khác
+                            +{sessions.length - 5} phiên khác
                         </p>
                     )}
                 </div>

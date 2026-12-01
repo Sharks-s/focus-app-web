@@ -24,7 +24,7 @@ export function SystemAnalyticsDashboard() {
         <div className="space-y-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold">System Analytics</h1>
+                    <h1 className="text-2xl font-bold">Phân tích hệ thống</h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         View tổng hợp toàn hệ thống, không phải analytics cá nhân của từng user.
                     </p>
@@ -47,33 +47,33 @@ export function SystemAnalyticsDashboard() {
 
             {isError && (
                 <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
-                    Không thể tải System Analytics. Kiểm tra backend endpoint /admin/analytics/system.
+                    Không thể tải số liệu phân tích hệ thống. Vui lòng thử lại.
                 </p>
             )}
             {isPending && <p className="text-sm text-muted-foreground">Đang tải...</p>}
 
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-                <MetricCard icon={Users} label="Active users" value={formatNumber(summary?.activeUsers)} sub={`${formatNumber(summary?.totalUsers)} total`} />
-                <MetricCard icon={TimerReset} label="Sessions started" value={formatNumber(summary?.startedSessions)} sub={`${formatNumber(summary?.completedSessions)} completed`} />
-                <MetricCard icon={Activity} label="Completion rate" value={formatPercent(summary?.completionRate)} sub="Completed / started" />
-                <MetricCard icon={Repeat} label="Retention rate" value={formatPercent(summary?.retentionRate)} sub={`${days} ngày gần nhất`} />
-                <MetricCard icon={Clock3} label="Avg session" value={`${Math.round(summary?.avgSessionMinutes ?? 0)} phút`} sub="Thời lượng trung bình" />
+                <MetricCard icon={Users} label="Người dùng hoạt động" value={formatNumber(summary?.activeUsers)} sub={`${formatNumber(summary?.totalUsers)} người dùng tất cả`} />
+                <MetricCard icon={TimerReset} label="Phiên đã bắt đầu" value={formatNumber(summary?.startedSessions)} sub={`${formatNumber(summary?.completedSessions)} phiên hoàn thành`} />
+                <MetricCard icon={Activity} label="Tỷ lệ hoàn thành" value={formatPercent(summary?.completionRate)} sub="Phiên hoàn thành / phiên đã bắt đầu" />
+                <MetricCard icon={Repeat} label="Tỷ lệ quay lại" value={formatPercent(summary?.retentionRate)} sub={`${days} ngày gần nhất`} />
+                <MetricCard icon={Clock3} label="Thời lượng phiên trung bình" value={`${Math.round(summary?.avgSessionMinutes ?? 0)} phút`} sub="Thời lượng trung bình" />
             </div>
 
             {data && (
                 <div className="grid gap-5 xl:grid-cols-2">
                     <section className="rounded-md border bg-white p-4">
                         <h2 className="font-semibold">Giờ học cao điểm</h2>
-                        <p className="mt-1 text-sm text-muted-foreground">Số session bắt đầu theo từng giờ trong ngày.</p>
+                        <p className="mt-1 text-sm text-muted-foreground">Số phiên bắt đầu theo từng giờ trong ngày.</p>
                         <HourlyBars data={data.hourlyStudy} />
                     </section>
 
                     <section className="rounded-md border bg-white p-4">
-                        <h2 className="font-semibold">Retention</h2>
+                        <h2 className="font-semibold">Người dùng quay lại</h2>
                         <p className="mt-1 text-sm text-muted-foreground">Tỷ lệ user quay lại theo cohort/mốc ngày.</p>
                         <div className="mt-4 space-y-3">
                             {data.retention.length === 0 && (
-                                <p className="text-sm text-muted-foreground">Chưa có dữ liệu retention.</p>
+                                <p className="text-sm text-muted-foreground">Chưa có dữ liệu người dùng quay lại.</p>
                             )}
                             {data.retention.map((item) => (
                                 <div key={item.cohort}>
@@ -96,16 +96,16 @@ export function SystemAnalyticsDashboard() {
                     </section>
 
                     <section className="rounded-md border bg-white p-4 xl:col-span-2">
-                        <h2 className="font-semibold">Tỷ lệ hoàn thành session</h2>
+                        <h2 className="font-semibold">Tỷ lệ hoàn thành phiên</h2>
                         <p className="mt-1 text-sm text-muted-foreground">Xu hướng started/completed theo ngày.</p>
                         <div className="mt-4 overflow-hidden rounded-md border">
                             <table className="w-full text-sm">
                                 <thead className="bg-gray-50 text-left">
                                     <tr>
                                         <th className="px-3 py-2">Ngày</th>
-                                        <th className="px-3 py-2 text-right">Started</th>
-                                        <th className="px-3 py-2 text-right">Completed</th>
-                                        <th className="px-3 py-2 text-right">Completion</th>
+                                        <th className="px-3 py-2 text-right">Đã bắt đầu</th>
+                                        <th className="px-3 py-2 text-right">Đã hoàn thành</th>
+                                        <th className="px-3 py-2 text-right">Tỷ lệ hoàn thành</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -172,7 +172,7 @@ function HourlyBars({ data }: { data: HourlyStudyPoint[] }) {
                         <div
                             className="w-full rounded-t bg-black"
                             style={{ height: `${Math.max((item.sessions / maxSessions) * 100, 4)}%` }}
-                            title={`${item.hour}:00 - ${formatNumber(item.sessions)} sessions`}
+                            title={`${item.hour}:00 - ${formatNumber(item.sessions)} phiên`}
                         />
                     </div>
                     <div className="text-center text-xs text-muted-foreground">{String(item.hour).padStart(2, "0")}</div>

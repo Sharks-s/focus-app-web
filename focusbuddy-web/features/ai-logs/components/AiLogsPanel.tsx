@@ -69,9 +69,9 @@ export function AiLogsPanel() {
         <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 className="text-lg font-semibold">AI Logs</h2>
+                    <h2 className="text-lg font-semibold">Nhật ký AI</h2>
                     <p className="text-sm text-muted-foreground">
-                        Lịch sử gọi AI Cloud, chi phí, lỗi request và lỗi parse JSON.
+                        Lịch sử yêu cầu gửi đến AI, chi phí và lỗi khi xử lý dữ liệu.
                     </p>
                 </div>
                 <div className="flex rounded-md border p-1">
@@ -89,16 +89,16 @@ export function AiLogsPanel() {
 
             {statsQuery.isError && (
                 <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
-                    Không thể tải thống kê AI Logs. Kiểm tra backend endpoint /admin/ai-logs/stats.
+                    Không thể tải thống kê hoạt động AI. Vui lòng thử lại.
                 </p>
             )}
 
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-                <MetricCard icon={Bot} label="Tổng calls" value={formatNumber(stats?.totalCalls)} />
-                <MetricCard icon={CircleDollarSign} label="Cost trang này" value={formatMoney(visibleCostUsd)} />
+                <MetricCard icon={Bot} label="Tổng số yêu cầu" value={formatNumber(stats?.totalCalls)} />
+                <MetricCard icon={CircleDollarSign} label="Chi phí trên trang này" value={formatMoney(visibleCostUsd)} />
                 <MetricCard icon={AlertTriangle} label="Tỷ lệ lỗi" value={formatPercent(errorRate)} />
-                <MetricCard icon={Braces} label="Lỗi parse JSON" value={formatPercent(parseErrorRate)} />
-                <MetricCard icon={Clock} label="Latency trang này" value={`${Math.round(avgVisibleLatencyMs)} ms`} />
+                <MetricCard icon={Braces} label="Lỗi đọc dữ liệu JSON" value={formatPercent(parseErrorRate)} />
+                <MetricCard icon={Clock} label="Thời gian phản hồi trên trang này" value={`${Math.round(avgVisibleLatencyMs)} ms`} />
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -108,7 +108,7 @@ export function AiLogsPanel() {
                         setFeature(event.target.value);
                         setPage(0);
                     }}
-                    placeholder="Feature hoặc prompt..."
+                    placeholder="Tìm theo tính năng hoặc tên chỉ dẫn AI"
                     className="w-60 rounded-md border px-3 py-2 text-sm"
                 />
                 <select
@@ -120,8 +120,8 @@ export function AiLogsPanel() {
                     className="rounded-md border px-3 py-2 text-sm"
                 >
                     <option value="">Tất cả trạng thái</option>
-                    <option value="SUCCESS">SUCCESS</option>
-                    <option value="FAILED">FAILED</option>
+                    <option value="SUCCESS">Thành công</option>
+                    <option value="FAILED">Thất bại</option>
                 </select>
                 <select
                     value={jsonParseStatus}
@@ -132,8 +132,8 @@ export function AiLogsPanel() {
                     className="rounded-md border px-3 py-2 text-sm"
                 >
                     <option value="">Tất cả JSON</option>
-                    <option value="SUCCESS">Parse OK</option>
-                    <option value="FAILED">Parse failed</option>
+                    <option value="SUCCESS">Đọc JSON thành công</option>
+                    <option value="FAILED">Đọc JSON thất bại</option>
                     <option value="NOT_JSON">Không phải JSON</option>
                 </select>
                 {logsQuery.isFetching && (
@@ -144,7 +144,7 @@ export function AiLogsPanel() {
             {logsQuery.isPending && <p className="text-sm text-muted-foreground">Đang tải...</p>}
             {logsQuery.isError && (
                 <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
-                    Không thể tải danh sách AI Logs. Kiểm tra backend endpoint /admin/ai-logs.
+                    Không thể tải nhật ký AI. Vui lòng thử lại.
                 </p>
             )}
 
@@ -155,13 +155,13 @@ export function AiLogsPanel() {
                             <thead className="bg-gray-50 text-left">
                                 <tr>
                                     <th className="px-3 py-2">Thời điểm</th>
-                                    <th className="px-3 py-2">Feature</th>
-                                    <th className="px-3 py-2">Model</th>
+                                    <th className="px-3 py-2">Tính năng</th>
+                                    <th className="px-3 py-2">Mô hình</th>
                                     <th className="px-3 py-2">Trạng thái</th>
                                     <th className="px-3 py-2">JSON</th>
-                                    <th className="px-3 py-2 text-right">Tokens</th>
-                                    <th className="px-3 py-2 text-right">Cost</th>
-                                    <th className="px-3 py-2 text-right">Latency</th>
+                                    <th className="px-3 py-2 text-right">Số token</th>
+                                    <th className="px-3 py-2 text-right">Chi phí</th>
+                                    <th className="px-3 py-2 text-right">Thời gian phản hồi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -261,7 +261,7 @@ function StatusBadge({ status }: { status: AiLogStatus }) {
     const isSuccess = status === "SUCCESS";
     return (
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${isSuccess ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
-            {status}
+            {isSuccess ? "Thành công" : "Thất bại"}
         </span>
     );
 }
@@ -274,5 +274,10 @@ function JsonBadge({ status }: { status?: AiJsonParseStatus | null }) {
             : status === "FAILED"
                 ? "bg-red-100 text-red-700"
                 : "bg-gray-100 text-gray-600";
-    return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${className}`}>{status}</span>;
+    const labels: Record<AiJsonParseStatus, string> = {
+        SUCCESS: "Đọc thành công",
+        FAILED: "Đọc thất bại",
+        NOT_JSON: "Không phải JSON",
+    };
+    return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${className}`}>{labels[status] ?? status}</span>;
 }

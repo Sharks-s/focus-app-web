@@ -22,6 +22,9 @@ import {
     useUserFeedbacks,
 } from "../hooks/useUserFeedbacks";
 import type { UseMutationResult } from "@tanstack/react-query";
+import { Pagination } from "@/components/ui/Pagination";
+
+const PAGE_SIZE = 10;
 
 const STATUS_OPTIONS: Array<UserFeedbackStatus | "ALL"> = [
     "ALL",
@@ -127,7 +130,7 @@ function FeedbackDetailPanel({
         return (
             <aside className="rounded-2xl border border-[#e9e6f5] bg-white p-5">
                 <p className="text-sm font-semibold text-muted-foreground">
-                    Chọn một feedback để xem chi tiết.
+                    Chọn một phản hồi để xem chi tiết.
                 </p>
             </aside>
         );
@@ -139,11 +142,11 @@ function FeedbackDetailPanel({
                 <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                         <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#483bfc]">
-                            Feedback #{feedback.id}
+                            Phản hồi #{feedback.id}
                         </p>
                         <h2 className="mt-1 text-lg font-extrabold">{feedback.title}</h2>
                         <p className="mt-1 text-sm font-semibold text-muted-foreground">
-                            User {feedback.userId} · {feedbackTypeLabel[feedback.type]}
+                            Người dùng #{feedback.userId} · {feedbackTypeLabel[feedback.type]}
                         </p>
                     </div>
                     <StatusBadge status={feedback.status} />
@@ -205,7 +208,7 @@ function FeedbackDetailPanel({
                         value={replyDraft}
                         onChange={(event) => setReplyDraft(event.target.value)}
                         rows={6}
-                        placeholder="Nhập phản hồi cho user"
+                        placeholder="Nhập nội dung trả lời người dùng"
                         className="w-full resize-y p-3 text-sm"
                     />
                     <button
@@ -233,6 +236,7 @@ export function UserFeedbacksPanel() {
 
     const [statusFilter, setStatusFilter] = useState<UserFeedbackStatus | "ALL">("ALL");
     const [typeFilter, setTypeFilter] = useState<UserFeedbackType | "ALL">("ALL");
+    const [page, setPage] = useState(0);
     const [search, setSearch] = useState("");
     const [selectedId, setSelectedId] = useState<number | null>(null);
 
@@ -254,6 +258,12 @@ export function UserFeedbacksPanel() {
         [search, sortedFeedbacks, statusFilter, typeFilter],
     );
 
+    const safePage = Math.min(page, Math.max(0, Math.ceil(filteredFeedbacks.length / PAGE_SIZE) - 1));
+    const pagedFeedbacks = filteredFeedbacks.slice(
+        safePage * PAGE_SIZE,
+        (safePage + 1) * PAGE_SIZE,
+    );
+
     const selectedFeedback =
         sortedFeedbacks.find((item) => item.id === selectedId) ?? filteredFeedbacks[0] ?? null;
 
@@ -270,7 +280,7 @@ export function UserFeedbacksPanel() {
     return (
         <div className="flex flex-col gap-5">
             <div className="grid gap-4 md:grid-cols-4">
-                <StatTile label="Tổng feedback" value={stats.total} icon={Inbox} tone="bg-violet-50 text-violet-600" />
+                <StatTile label="Tổng số phản hồi" value={stats.total} icon={Inbox} tone="bg-violet-50 text-violet-600" />
                 <StatTile label="Mới" value={stats.newCount} icon={MessageSquareReply} tone="bg-blue-50 text-blue-600" />
                 <StatTile label="Đang xem xét" value={stats.reviewing} icon={Clock3} tone="bg-yellow-50 text-yellow-700" />
                 <StatTile label="Đã xử lý" value={stats.resolved} icon={CheckCircle2} tone="bg-green-50 text-green-700" />
@@ -280,7 +290,7 @@ export function UserFeedbacksPanel() {
                 <section className="rounded-2xl border border-[#e9e6f5] bg-white p-4">
                     <div className="flex flex-col gap-3">
                         <div>
-                            <h2 className="text-base font-extrabold">Danh sách feedback</h2>
+                            <h2 className="text-base font-extrabold">Danh sách phản hồi</h2>
                             <p className="text-sm font-semibold text-muted-foreground">
                                 {isFetching
                                     ? "Đang cập nhật..."
@@ -295,17 +305,21 @@ export function UserFeedbacksPanel() {
                                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <input
                                     value={search}
-                                    onChange={(event) => setSearch(event.target.value)}
-                                    placeholder="Tìm title, content, userId"
+                                    onChange={(event) => {
+                                        setSearch(event.target.value);
+                                        setPage(0);
+                                    }}
+                                    placeholder="Tìm theo tiêu đề, nội dung hoặc mã người dùng"
                                     className="h-10 w-full pl-9 pr-3 text-sm"
                                 />
                             </label>
 
                             <select
                                 value={statusFilter}
-                                onChange={(event) =>
-                                    setStatusFilter(event.target.value as UserFeedbackStatus | "ALL")
-                                }
+                                onChange={(event) => {
+                                    setStatusFilter(event.target.value as UserFeedbackStatus | "ALL");
+                                    setPage(0);
+                                }}
                                 className="h-10 min-w-0 px-3 text-sm"
                             >
                                 {STATUS_OPTIONS.map((status) => (
@@ -317,9 +331,10 @@ export function UserFeedbacksPanel() {
 
                             <select
                                 value={typeFilter}
-                                onChange={(event) =>
-                                    setTypeFilter(event.target.value as UserFeedbackType | "ALL")
-                                }
+                                onChange={(event) => {
+                                    setTypeFilter(event.target.value as UserFeedbackType | "ALL");
+                                    setPage(0);
+                                }}
                                 className="h-10 min-w-0 px-3 text-sm"
                             >
                                 {TYPE_OPTIONS.map((type) => (
@@ -331,8 +346,8 @@ export function UserFeedbacksPanel() {
                         </div>
                     </div>
 
-                    {isPending && <p className="mt-5 text-sm text-muted-foreground">Đang tải feedback...</p>}
-                    {isError && <p className="mt-5 text-sm text-red-500">Có lỗi khi tải feedback.</p>}
+                    {isPending && <p className="mt-5 text-sm text-muted-foreground">Đang tải phản hồi...</p>}
+                    {isError && <p className="mt-5 text-sm text-red-500">Có lỗi khi tải phản hồi.</p>}
 
                     {!isPending && !isError && (
                         <div className="mt-4 overflow-hidden rounded-md border border-[#e9e6f5]">
@@ -362,11 +377,11 @@ export function UserFeedbacksPanel() {
                                         {filteredFeedbacks.length === 0 && (
                                             <tr>
                                                 <td colSpan={7} className="py-8 text-center text-muted-foreground">
-                                                    Không có feedback phù hợp.
+                                                    Không có phản hồi phù hợp.
                                                 </td>
                                             </tr>
                                         )}
-                                        {filteredFeedbacks.map((item) => {
+                                        {pagedFeedbacks.map((item) => {
                                             const active = item.id === selectedFeedback?.id;
                                             return (
                                                 <tr
@@ -394,6 +409,12 @@ export function UserFeedbacksPanel() {
                                     </tbody>
                                 </table>
                             </div>
+                            <Pagination
+                                page={safePage}
+                                pageSize={PAGE_SIZE}
+                                totalItems={filteredFeedbacks.length}
+                                onPageChange={setPage}
+                            />
                         </div>
                     )}
                 </section>
