@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { Activity, Clock3, Repeat, TimerReset, Users } from "lucide-react";
+import { Pagination } from "@/components/ui/Pagination";
 import { useSystemAnalytics } from "../hooks/useSystemAnalytics";
 import type { HourlyStudyPoint } from "../types/systemAnalytics.types";
 
 const DAY_OPTIONS = [7, 30, 90];
+const COMPLETION_PAGE_SIZE = 7;
 
 function formatNumber(value?: number | null) {
     return new Intl.NumberFormat("vi-VN").format(value ?? 0);
@@ -17,8 +19,15 @@ function formatPercent(value?: number | null) {
 
 export function SystemAnalyticsDashboard() {
     const [days, setDays] = useState(30);
+    const [completionPage, setCompletionPage] = useState(0);
     const { data, isPending, isError, isFetching } = useSystemAnalytics(days);
     const summary = data?.summary;
+    const completionTrend = (data?.completionTrend ?? []).toSorted(
+        (a, b) => Date.parse(b.date) - Date.parse(a.date),
+    );
+    const page = Math.min(completionPage, Math.max(0, Math.ceil(completionTrend.length / COMPLETION_PAGE_SIZE) - 1));
+    const firstRow = page * COMPLETION_PAGE_SIZE;
+    const completionRows = completionTrend.slice(firstRow, firstRow + COMPLETION_PAGE_SIZE);
 
     return (
         <div className="space-y-6">
@@ -26,7 +35,7 @@ export function SystemAnalyticsDashboard() {
                 <div>
                     <h1 className="text-2xl font-bold">Phân tích hệ thống</h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        View tổng hợp toàn hệ thống, không phải analytics cá nhân của từng user.
+                        Tổng hợp hoạt động tập trung trên toàn hệ thống.
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -35,7 +44,10 @@ export function SystemAnalyticsDashboard() {
                         {DAY_OPTIONS.map((option) => (
                             <button
                                 key={option}
-                                onClick={() => setDays(option)}
+                                onClick={() => {
+                                    setDays(option);
+                                    setCompletionPage(0);
+                                }}
                                 className={`rounded px-3 py-1.5 text-sm ${days === option ? "bg-black text-white" : "hover:bg-gray-100"}`}
                             >
                                 {option} ngày
@@ -97,8 +109,8 @@ export function SystemAnalyticsDashboard() {
 
                     <section className="rounded-md border bg-white p-4 xl:col-span-2">
                         <h2 className="font-semibold">Tỷ lệ hoàn thành phiên</h2>
-                        <p className="mt-1 text-sm text-muted-foreground">Xu hướng started/completed theo ngày.</p>
-                        <div className="mt-4 overflow-hidden rounded-md border">
+                        <p className="mt-1 text-sm text-muted-foreground">Số phiên bắt đầu và hoàn thành theo ngày.</p>
+                        <div className="mt-4 overflow-x-auto rounded-md border">
                             <table className="w-full text-sm">
                                 <thead className="bg-gray-50 text-left">
                                     <tr>
@@ -109,14 +121,14 @@ export function SystemAnalyticsDashboard() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {data.completionTrend.length === 0 && (
+                                    {completionRows.length === 0 && (
                                         <tr>
                                             <td colSpan={4} className="px-3 py-6 text-center text-muted-foreground">
-                                                Chưa có dữ liệu completion trend.
+                                                Chưa có dữ liệu hoàn thành phiên.
                                             </td>
                                         </tr>
                                     )}
-                                    {data.completionTrend.map((item) => (
+                                    {completionRows.map((item) => (
                                         <tr key={item.date} className="border-t">
                                             <td className="px-3 py-2">{new Date(item.date).toLocaleDateString("vi-VN")}</td>
                                             <td className="px-3 py-2 text-right">{formatNumber(item.started)}</td>
@@ -126,6 +138,12 @@ export function SystemAnalyticsDashboard() {
                                     ))}
                                 </tbody>
                             </table>
+                            <Pagination
+                                page={page}
+                                pageSize={COMPLETION_PAGE_SIZE}
+                                totalItems={completionTrend.length}
+                                onPageChange={setCompletionPage}
+                            />
                         </div>
                     </section>
                 </div>

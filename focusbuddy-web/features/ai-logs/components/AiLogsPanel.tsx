@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertTriangle, Bot, Braces, CircleDollarSign, Clock } from "lucide-react";
+import { AlertTriangle, Bot, CircleDollarSign, Clock } from "lucide-react";
 import { useAiLogsSearch, useAiLogStats } from "../hooks/useAiLogs";
-import type { AiJsonParseStatus, AiLogStatus } from "../types/aiLogs.types";
+import type { AiLogStatus } from "../types/aiLogs.types";
 
 const DAY_OPTIONS = [1, 7, 30, 90];
 
@@ -24,7 +24,6 @@ export function AiLogsPanel() {
     const [page, setPage] = useState(0);
     const [feature, setFeature] = useState("");
     const [status, setStatus] = useState<AiLogStatus | "">("");
-    const [jsonParseStatus, setJsonParseStatus] = useState<AiJsonParseStatus | "">("");
 
     const dateRange = useMemo(() => {
         const to = new Date();
@@ -40,7 +39,6 @@ export function AiLogsPanel() {
     const logsQuery = useAiLogsSearch({
         feature: feature.trim() || undefined,
         status: status || undefined,
-        jsonParseStatus: jsonParseStatus || undefined,
         from: dateRange.from,
         to: dateRange.to,
         page,
@@ -57,8 +55,6 @@ export function AiLogsPanel() {
             ? 0
             : logsWithLatency.reduce((sum, log) => sum + (log.latencyMs ?? 0), 0) / logsWithLatency.length;
     const errorRate = stats?.totalCalls ? (stats.failedCalls / stats.totalCalls) * 100 : 0;
-    const jsonCalls = (stats?.jsonParseSuccess ?? 0) + (stats?.jsonParseFailed ?? 0);
-    const parseErrorRate = jsonCalls ? ((stats?.jsonParseFailed ?? 0) / jsonCalls) * 100 : 0;
 
     function resetAndSetDays(nextDays: number) {
         setDays(nextDays);
@@ -93,11 +89,10 @@ export function AiLogsPanel() {
                 </p>
             )}
 
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                 <MetricCard icon={Bot} label="Tổng số yêu cầu" value={formatNumber(stats?.totalCalls)} />
                 <MetricCard icon={CircleDollarSign} label="Chi phí trên trang này" value={formatMoney(visibleCostUsd)} />
                 <MetricCard icon={AlertTriangle} label="Tỷ lệ lỗi" value={formatPercent(errorRate)} />
-                <MetricCard icon={Braces} label="Lỗi đọc dữ liệu JSON" value={formatPercent(parseErrorRate)} />
                 <MetricCard icon={Clock} label="Thời gian phản hồi trên trang này" value={`${Math.round(avgVisibleLatencyMs)} ms`} />
             </div>
 
@@ -123,19 +118,6 @@ export function AiLogsPanel() {
                     <option value="SUCCESS">Thành công</option>
                     <option value="FAILED">Thất bại</option>
                 </select>
-                <select
-                    value={jsonParseStatus}
-                    onChange={(event) => {
-                        setJsonParseStatus(event.target.value as AiJsonParseStatus | "");
-                        setPage(0);
-                    }}
-                    className="rounded-md border px-3 py-2 text-sm"
-                >
-                    <option value="">Tất cả JSON</option>
-                    <option value="SUCCESS">Đọc JSON thành công</option>
-                    <option value="FAILED">Đọc JSON thất bại</option>
-                    <option value="NOT_JSON">Không phải JSON</option>
-                </select>
                 {logsQuery.isFetching && (
                     <span className="self-center text-xs text-muted-foreground">Đang cập nhật...</span>
                 )}
@@ -158,7 +140,6 @@ export function AiLogsPanel() {
                                     <th className="px-3 py-2">Tính năng</th>
                                     <th className="px-3 py-2">Mô hình</th>
                                     <th className="px-3 py-2">Trạng thái</th>
-                                    <th className="px-3 py-2">JSON</th>
                                     <th className="px-3 py-2 text-right">Số token</th>
                                     <th className="px-3 py-2 text-right">Chi phí</th>
                                     <th className="px-3 py-2 text-right">Thời gian phản hồi</th>
@@ -167,7 +148,7 @@ export function AiLogsPanel() {
                             <tbody>
                                 {pageData.items.length === 0 && (
                                     <tr>
-                                        <td colSpan={8} className="px-3 py-6 text-center text-muted-foreground">
+                                        <td colSpan={7} className="px-3 py-6 text-center text-muted-foreground">
                                             Không có log nào trong khoảng này.
                                         </td>
                                     </tr>
@@ -190,14 +171,6 @@ export function AiLogsPanel() {
                                             {log.errorMessage && (
                                                 <p className="mt-1 max-w-64 truncate text-xs text-red-600" title={log.errorMessage}>
                                                     {log.errorMessage}
-                                                </p>
-                                            )}
-                                        </td>
-                                        <td className="px-3 py-2">
-                                            <JsonBadge status={log.jsonParseStatus} />
-                                            {log.jsonParseError && (
-                                                <p className="mt-1 max-w-56 truncate text-xs text-red-600" title={log.jsonParseError}>
-                                                    {log.jsonParseError}
                                                 </p>
                                             )}
                                         </td>
@@ -264,20 +237,4 @@ function StatusBadge({ status }: { status: AiLogStatus }) {
             {isSuccess ? "Thành công" : "Thất bại"}
         </span>
     );
-}
-
-function JsonBadge({ status }: { status?: AiJsonParseStatus | null }) {
-    if (!status) return <span className="text-xs text-muted-foreground">-</span>;
-    const className =
-        status === "SUCCESS"
-            ? "bg-green-100 text-green-700"
-            : status === "FAILED"
-                ? "bg-red-100 text-red-700"
-                : "bg-gray-100 text-gray-600";
-    const labels: Record<AiJsonParseStatus, string> = {
-        SUCCESS: "Đọc thành công",
-        FAILED: "Đọc thất bại",
-        NOT_JSON: "Không phải JSON",
-    };
-    return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${className}`}>{labels[status] ?? status}</span>;
 }
